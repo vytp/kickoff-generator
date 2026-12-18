@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kickoff Generator</title>
+<meta name="claude:search" content="A free tool for recruiters and sourcers to run hiring-manager kickoff calls. Pick the role setup, fill in a question checklist during the call, then see the open gaps and copy one ready-made AI prompt that drafts a job ad, ideal candidate profile and interviewer briefs. Clean white page with a metro-line style three-step track.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#111,#eef0f3);--mute:light-dark(#5b6270,#9aa3b2);--line:light-dark(#e3e6eb,#252b35);--card:light-dark(#f6f7f9,#161b23);--red:#e6261f;--blue:#0a5cff;--amber:#ffb400;--green:#00a05a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.08;margin:0}
+.wrap{max-width:1000px;margin:0 auto;padding:0 18px}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{padding:34px 0 8px}
+header h1{font-size:clamp(32px,6vw,50px);font-weight:800}
+header p{color:var(--mute);max-width:62ch;margin:10px 0 0}
+.track{display:flex;align-items:center;margin:28px 0 10px;position:relative}
+.track::before{content:"";position:absolute;left:22px;right:22px;top:22px;height:8px;background:var(--line);border-radius:4px}
+.track .fill{position:absolute;left:22px;top:22px;height:8px;background:var(--red);border-radius:4px;transition:width .3s}
+.stop{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;cursor:pointer;position:relative;padding:0;min-height:44px}
+.stop:first-of-type{align-items:flex-start}.stop:last-of-type{align-items:flex-end}
+.dot{width:52px;height:52px;border-radius:50%;background:var(--bg);border:8px solid var(--line);display:grid;place-items:center;font-weight:800;font-size:15px}
+.stop.on .dot,.stop.done .dot{border-color:var(--red)}
+.stop.done .dot{background:var(--red);color:#fff}
+.stop span{font-weight:600;font-size:15px}
+.stop:not(.on) span{color:var(--mute)}
+</style>
+<header class="wrap">
+  <h1>Walk out of every kickoff with a plan</h1>
+  <p>Ask the right questions during the call, see what's still missing, then copy one prompt that drafts the job ad, the ideal candidate profile and the interviewer briefs.</p>
+  <nav class="track" aria-label="Steps">
+    <div class="fill" id="fill"></div>
+    <button class="stop" data-step="1"><b class="dot">1</b><span>Set up</span></button>
+    <button class="stop" data-step="2"><b class="dot">2</b><span>Kickoff</span></button>
+    <button class="stop" data-step="3"><b class="dot">3</b><span>Wrap up</span></button>
+  </nav>
+</header>
+
+<style>
+main{padding:14px 0 40px}
+.panel{display:none}.panel.on{display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px 20px}
+label.f{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:14px}
+input[type=text],select,textarea{width:100%;padding:11px 12px;border:2px solid var(--line);border-radius:10px;background:var(--bg)}
+input[type=text]:focus,select:focus,textarea:focus{border-color:var(--blue);outline:none}
+textarea{resize:vertical;min-height:72px;line-height:1.45}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{position:relative}
+.chips input{position:absolute;opacity:0;inset:0}
+.chips span{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:2px solid var(--line);border-radius:22px;cursor:pointer;font-weight:600;font-size:15px}
+.chips input:checked+span{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chips input:focus-visible+span{outline:3px solid var(--blue);outline-offset:2px}
+.hint{color:var(--mute);font-size:14px;margin:6px 0 0}
+.bar{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-top:28px;padding-top:18px;border-top:2px solid var(--line)}
+.btn{min-height:46px;padding:0 20px;border-radius:23px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:700;cursor:pointer}
+.btn.ghost{background:none;color:var(--ink)}
+.btn.blue{background:var(--blue);border-color:var(--blue);color:#fff}
+.note{background:var(--card);border-left:6px solid var(--amber);padding:12px 16px;border-radius:6px;font-size:15px;margin:18px 0 0}
+</style>
+<main class="wrap">
+
+<section class="panel" id="p1">
+  <h2 style="font-size:28px;margin-bottom:18px">About the role</h2>
+  <div class="grid">
+    <label class="f">Job title<input type="text" id="title" placeholder="e.g. Senior Java Developer"></label>
+    <label class="f">Hiring manager<input type="text" id="hm" placeholder="Name or role, e.g. Head of Engineering"></label>
+  </div>
+  <div style="margin-top:20px"><div class="f" style="font-weight:600;font-size:14px;margin-bottom:8px">Level</div><div class="chips" id="level"></div></div>
+  <div style="margin-top:20px"><div style="font-weight:600;font-size:14px;margin-bottom:8px">Why is this role open?</div><div class="chips" id="reason"></div></div>
+  <div style="margin-top:20px"><div style="font-weight:600;font-size:14px;margin-bottom:8px">Role type</div><div class="chips" id="type"></div><p class="hint">Tech roles get extra questions about the stack and the kind of work.</p></div>
+  <div style="margin-top:20px"><div style="font-weight:600;font-size:14px;margin-bottom:8px">Tone for the job ad</div><div class="chips" id="tone"></div></div>
+  <div class="bar"><span class="hint" style="margin:0">Your notes stay in this browser. Nothing is sent anywhere.</span><button class="btn" data-go="2">Start the kickoff →</button></div>
+</section>
+
+<style>
+.qhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:10px;margin-bottom:6px}
+.count{font-weight:800;font-size:15px}
+.count i{font-style:normal;color:var(--green)}
+.group{margin-top:26px}
+.group h3{font-size:20px;display:flex;align-items:center;gap:10px;padding-bottom:8px;border-bottom:3px solid var(--g,var(--blue))}
+.group h3 small{font-size:13px;font-weight:600;color:var(--mute)}
+.q{display:grid;gap:6px;padding:14px 0;border-bottom:1px solid var(--line)}
+.q p{margin:0;font-weight:600}
+.q p em{font-style:normal;font-size:12px;font-weight:700;padding:2px 8px;border-radius:10px;background:var(--card);color:var(--mute);margin-left:6px;vertical-align:2px}
+.q.ok p::before{content:"✓ ";color:var(--green);font-weight:800}
+.q .why{font-size:14px;color:var(--mute);margin:0}
+</style>
+<section class="panel" id="p2">
+  <div class="qhead">
+    <h2 style="font-size:28px" id="p2title">Kickoff questions</h2>
+    <span class="count" id="count"></span>
+  </div>
+  <p class="hint">Type short notes as the hiring manager talks. Leave a box empty if you didn't ask it. Empty boxes become your follow-up list.</p>
+  <div id="qs"></div>
+  <div class="group"><h3 style="--g:var(--mute)">Anything else</h3>
+    <div class="q"><p>Other notes from the call</p><textarea id="extra" rows="4" placeholder="Anything that didn't fit above"></textarea></div>
+  </div>
+  <div class="bar"><button class="btn ghost" data-go="1">← Back</button><button class="btn" data-go="3">Wrap up →</button></div>
+</section>
+
+<style>
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:24px;margin-top:10px}
+.box{background:var(--card);border-radius:14px;padding:20px}
+.box h3{font-size:22px;margin-bottom:6px}
+.gaps{margin:12px 0 0;padding-left:20px}
+.gaps li{margin:6px 0}
+.gaps b{color:var(--mute);font-weight:600;font-size:13px;display:block}
+.big{font-size:44px;font-weight:800;line-height:1;color:var(--red)}
+.big.zero{color:var(--green)}
+pre.out{white-space:pre-wrap;background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:14px;font:13.5px/1.5 ui-monospace,Menlo,monospace;max-height:340px;overflow:auto;margin:14px 0 0}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.toast{min-height:22px;color:var(--green);font-weight:700;font-size:14px;margin-top:8px}
+</style>
+<section class="panel" id="p3">
+  <h2 style="font-size:28px">Wrap up</h2>
+  <div class="two">
+    <div class="box">
+      <div class="big" id="gapNum">0</div>
+      <h3>Still to clarify</h3>
+      <p class="hint" style="margin:0">Send these to the hiring manager before you write anything final.</p>
+      <ol class="gaps" id="gaps"></ol>
+      <div class="row"><button class="btn ghost" id="copyGaps">Copy follow-up message</button></div>
+      <div class="toast" id="t1" aria-live="polite"></div>
+    </div>
+    <div class="box">
+      <h3>Your AI prompt</h3>
+      <p class="hint" style="margin:0">Paste it into ChatGPT, Claude or Gemini. You get a job ad, an ideal candidate profile and one brief per interviewer, plus inclusive-language suggestions. Missing info is marked, not invented.</p>
+      <div class="row"><button class="btn blue" id="copyPrompt">Copy prompt</button></div>
+      <div class="toast" id="t2" aria-live="polite"></div>
+      <pre class="out" id="prompt"></pre>
+    </div>
+  </div>
+  <div class="note"><b>Before you paste:</b> check your company's rules on using AI tools, and remove anything confidential, such as real names, the exact budget, or who is being replaced. Always review the drafts yourself before they go to anyone.</div>
+  <div class="bar"><button class="btn ghost" data-go="2">← Back to questions</button><button class="btn ghost" id="reset">Start a new kickoff</button></div>
+</section>
+</main>
+
+<style>
+footer{border-top:2px solid var(--line);padding:22px 0 34px;color:var(--mute);font-size:14px}
+footer p{margin:4px 0}
+.dlg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;place-items:center;padding:18px;z-index:9}
+.dlg.on{display:grid}
+.dlg div{background:var(--bg);border-radius:14px;padding:22px;max-width:380px}
+</style>
+<footer class="wrap">
+  <p>Made by <b style="color:var(--ink)">Vy Ta</b> for recruiters and sourcers.</p>
+  <p>The questions and drafts are for reference only. Adapt them to your company and your hiring manager.</p>
+</footer>
+<div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT"><div>
+  <h3 id="dlgT" style="font-size:20px">Clear everything?</h3>
+  <p class="hint">This removes the role setup and all your notes from this browser.</p>
+  <div class="row"><button class="btn" id="yes">Clear and start over</button><button class="btn ghost" id="no">Cancel</button></div>
+</div></div>
+
+<script>
+{
+/* ================================================================
+   EDIT QUESTIONS HERE
+   when: optional. Keys: tech, nontech, replacement, newrole, growth, lead
+   ================================================================ */
+const QUESTIONS = [
+  {group:"Why", color:"var(--red)", items:[
+    {q:"Why is this role open now?"},
+    {q:"What happens if we don't fill it in the next 3 months?"},
+    {q:"What did the previous person do well, and what was missing?", when:"replacement"},
+    {q:"What problem will this new role solve that the team can't solve today?", when:"newrole"},
+    {q:"How will the team change when this person joins?", when:"growth"}
+  ]},
+  {group:"The work", color:"var(--blue)", items:[
+    {q:"What should this person have done after their first 90 days?"},
+    {q:"What does a normal week look like?"},
+    {q:"Who will they work with most, inside and outside the team?"},
+    {q:"How many people will report to them, and at what levels?", when:"lead"}
+  ]},
+  {group:"Tech", color:"var(--blue)", when:"tech", items:[
+    {q:"Which tools or languages are must-haves, and where is something similar fine?", why:"e.g. Java vs Kotlin, React vs Angular"},
+    {q:"Is the work mostly new builds or maintaining existing systems?"},
+    {q:"What does the team's setup look like (cloud, CI/CD, team size, way of working)?"},
+    {q:"Is there a technical test or live coding, and who designs it?"}
+  ]},
+  {group:"Must-haves", color:"var(--amber)", items:[
+    {q:"If you could keep only 3 requirements, which ones?"},
+    {q:"What can this person learn on the job?"},
+    {q:"Which industry or domain background matters, if any?", when:"nontech"},
+    {q:"Which languages do they need, and at what level?"}
+  ]},
+  {group:"The bar", color:"var(--green)", items:[
+    {q:"Who on your team is great at this, and what makes them great?"},
+    {q:"Why did you reject candidates for similar roles before?"},
+    {q:"What would make you say no to someone who looks good on paper?"}
+  ]},
+  {group:"Sourcing", color:"var(--amber)", items:[
+    {q:"Which companies or teams should I look at?"},
+    {q:"Any companies I should avoid (clients, partners, no-poach)?"},
+    {q:"Are there internal candidates or referrals already?"}
+  ]},
+  {group:"The offer", color:"var(--red)", items:[
+    {q:"What's the salary range, and is there any flexibility?"},
+    {q:"Office, hybrid or remote? Any location limits?"},
+    {q:"Why would a good person leave their current job for this one?"}
+  ]},
+  {group:"Process", color:"var(--green)", items:[
+    {q:"Who interviews, in what order, and what does each person assess?", why:"Write one line per interviewer: name or role, then what they check"},
+    {q:"Who makes the final decision?"},
+    {q:"How fast can you give feedback after each round?"},
+    {q:"When do you need this person to start?"}
+  ]}
+];
+const OPTS = {
+  level:["Intern","Junior","Mid","Senior","Lead","Manager"],
+  reason:["New role","Replacement","Team growth"],
+  type:["Tech","Non-tech"],
+  tone:["Direct","Warm","Formal"]
+};
+/* ================================================================ */
+
+const $=i=>document.getElementById(i);
+const KEY="kickoff-generator-v1";
+const blank=()=>({step:1,title:"",hm:"",level:"Mid",reason:"New role",type:"Tech",tone:"Warm",ans:{},extra:""});
+let S=blank();
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s)S={...S,...s}}catch(e){}
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const id=(g,q)=>(g+"|"+q);
+function flags(){return{tech:S.type==="Tech",nontech:S.type==="Non-tech",replacement:S.reason==="Replacement",newrole:S.reason==="New role",growth:S.reason==="Team growth",lead:S.level==="Lead"||S.level==="Manager"}}
+function active(){const f=flags();return QUESTIONS.filter(g=>!g.when||f[g.when]).map(g=>({...g,items:g.items.filter(x=>!x.when||f[x.when])}))}
+
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}window.claude?.hot?.snapshot?.(()=>S)}
+
+function chips(){for(const k in OPTS){$(k).innerHTML=OPTS[k].map(v=>`<label><input type="radio" name="${k}" value="${esc(v)}"${S[k]===v?" checked":""}><span>${esc(v)}</span></label>`).join("")}}
+
+function renderQs(){
+  const t=S.title.trim();
+  $("p2title").textContent=t?`Kickoff: ${t}`:"Kickoff questions";
+  $("qs").innerHTML=active().map(g=>`<div class="group" style="--g:${g.color}"><h3>${esc(g.group)}<small>${g.items.length} questions</small></h3>${g.items.map(x=>{const k=id(g.group,x.q);return `<div class="q" data-k="${esc(k)}"><p>${esc(x.q)}${x.when?`<em>${x.when==="lead"?"Lead / Manager":x.when==="tech"?"Tech":esc(S.reason)}</em>`:""}</p>${x.why?`<p class="why">${esc(x.why)}</p>`:""}<textarea rows="2" aria-label="${esc(x.q)}"></textarea></div>`}).join("")}</div>`).join("");
+  document.querySelectorAll(".q[data-k]").forEach(d=>{const ta=d.querySelector("textarea");ta.value=S.ans[d.dataset.k]||"";d.classList.toggle("ok",!!ta.value.trim())});
+  $("extra").value=S.extra;
+  count();
+}
+function count(){
+  let n=0,a=0;active().forEach(g=>g.items.forEach(x=>{n++;if((S.ans[id(g.group,x.q)]||"").trim())a++}));
+  $("count").innerHTML=`<i>${a}</i> of ${n} answered`;
+}
+
+function gaps(){const out=[];active().forEach(g=>g.items.forEach(x=>{if(!(S.ans[id(g.group,x.q)]||"").trim())out.push({g:g.group,q:x.q})}));return out}
+
+function buildPrompt(){
+  const role=S.title.trim()||"[Job title not given]";
+  let notes="";
+  active().forEach(g=>{
+    notes+=`\n## ${g.group}\n`;
+    g.items.forEach(x=>{const a=(S.ans[id(g.group,x.q)]||"").trim();notes+=`- ${x.q}\n  ${a?a:"[NOT ANSWERED]"}\n`});
+  });
+  if(S.extra.trim())notes+=`\n## Other notes\n${S.extra.trim()}\n`;
+  return `You are an experienced recruiter. Below are my notes from a kickoff call with the hiring manager. Use ONLY these notes. Where something is marked [NOT ANSWERED] or is unclear, do not guess. Write [TBC: what to ask] in that spot instead.
+
+ROLE: ${role}
+LEVEL: ${S.level}
+ROLE TYPE: ${S.type}
+WHY OPEN: ${S.reason}
+HIRING MANAGER: ${S.hm.trim()||"[not given]"}
+TONE FOR THE JOB AD: ${S.tone}
+
+KICKOFF NOTES:${notes}
+PLEASE WRITE 4 SECTIONS:
+
+1. JOB AD DRAFT
+- A short intro (2-3 sentences) on why the role matters, then "What you'll do" (4-6 bullets), "What you'll bring" (must-haves only, max 6 bullets), "Nice to have" (max 3), and what we offer.
+- Write in a ${S.tone.toLowerCase()} tone. Plain, specific language. No corporate filler such as "rockstar", "fast-paced environment", "dynamic team", "passionate".
+
+2. INCLUSIVE LANGUAGE CHECK
+- Review the job ad and list anything that may put people off: gendered words, age-coded phrases (e.g. "10+ years", "young team", "digital native"), physical requirements that aren't needed, long requirement lists, or wording that is hard for neurodivergent readers.
+- For each item, show: the original wording, why it may be a problem, and a suggested rewrite. These are suggestions. Keep a requirement if the notes say it is truly needed, and say so.
+
+3. IDEAL CANDIDATE PROFILE
+- What good looks like: key experience, skills, and behaviours, based on the must-haves and "the bar" answers.
+- Green flags and red flags a recruiter can spot in a CV or first call.
+- Keep it to one page so the whole panel can share the same definition of the bar.
+
+4. INTERVIEWER BRIEFS
+- One short brief for each interviewer listed in the Process notes: what they should assess, 2-3 suggested questions, and what a strong answer vs a weak answer sounds like.
+- Make sure no two interviewers assess exactly the same thing, and point out any must-have that nobody is assessing.
+
+Finish with a short list of every [TBC] item so I can follow up with the hiring manager.`;
+}
+
+function renderWrap(){
+  const g=gaps();
+  $("gapNum").textContent=g.length;$("gapNum").classList.toggle("zero",!g.length);
+  $("gaps").innerHTML=g.length?g.map(x=>`<li><b>${esc(x.g)}</b>${esc(x.q)}</li>`).join(""):`<li style="list-style:none;margin-left:-20px">Nothing missing. Nice work.</li>`;
+  $("copyGaps").style.display=g.length?"":"none";
+  $("prompt").textContent=buildPrompt();
+}
+
+function go(n){
+  S.step=n;save();
+  document.querySelectorAll(".panel").forEach((p,i)=>p.classList.toggle("on",i+1===n));
+  document.querySelectorAll(".stop").forEach(b=>{const s=+b.dataset.step;b.classList.toggle("on",s===n);b.classList.toggle("done",s<n);b.setAttribute("aria-current",s===n?"step":"false")});
+  $("fill").style.width=`calc(${(n-1)*50}% - ${(n-1)*22}px)`;
+  if(n===2)renderQs();
+  if(n===3)renderWrap();
+  scrollTo({top:0,behavior:"smooth"});
+}
+
+async function copy(text,t){
+  try{await navigator.clipboard.writeText(text);$(t).textContent="Copied."}
+  catch(e){$(t).textContent="Couldn't copy here. Select the text and copy it by hand."}
+  setTimeout(()=>$(t).textContent="",2500);
+}
+
+function start(d){
+  if(d&&d.ans)S={...S,...d};
+  chips();
+  $("title").value=S.title;$("hm").value=S.hm;
+  document.addEventListener("click",e=>{
+    const b=e.target.closest("[data-go],.stop");
+    if(b)go(+(b.dataset.go||b.dataset.step));
+  });
+  document.addEventListener("change",e=>{const t=e.target;if(t.type==="radio"){S[t.name]=t.value;save()}});
+  document.addEventListener("input",e=>{
+    const t=e.target;
+    if(t.id==="title"||t.id==="hm"){S[t.id]=t.value}
+    else if(t.id==="extra"){S.extra=t.value}
+    else{const q=t.closest(".q[data-k]");if(q){S.ans[q.dataset.k]=t.value;q.classList.toggle("ok",!!t.value.trim());count()}}
+    save();
+  });
+  $("copyPrompt").addEventListener("click",()=>copy(buildPrompt(),"t2"));
+  $("copyGaps").addEventListener("click",()=>{
+    const role=S.title.trim()||"the role";
+    const msg=`Hi ${S.hm.trim()||"there"},\n\nThanks for the kickoff on ${role}. To get the job ad and search started, could you help me with a few open points?\n\n${gaps().map((x,i)=>`${i+1}. ${x.q}`).join("\n")}\n\nThank you!`;
+    copy(msg,"t1");
+  });
+  $("reset").addEventListener("click",()=>{$("dlg").classList.add("on");$("no").focus()});
+  $("no").addEventListener("click",()=>$("dlg").classList.remove("on"));
+  $("yes").addEventListener("click",()=>{S=blank();save();$("dlg").classList.remove("on");chips();$("title").value="";$("hm").value="";go(1)});
+  addEventListener("keydown",e=>{if(e.key==="Escape")$("dlg").classList.remove("on")});
+  go(S.step||1);
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
